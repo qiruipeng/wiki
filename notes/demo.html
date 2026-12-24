@@ -1,15 +1,22 @@
-<h1>我的个人 Wiki · 示例文档</h1>
-<p>这是自动生成的示例笔记，用来展示「个人云文档 + 个人网站」的实际效果。所有内容都保存在你自己的 GitHub 仓库里，你可以随时改掉或删掉它。</p>
+<p>这是一篇自动生成的示例文档，用来展示「个人云文档 + 个人网站」的实际效果。所有内容都保存在你自己的 GitHub 仓库里，可以自由修改或删除。</p>
 <h2>可以放些什么</h2>
 <ul>
 <li><b>个人笔记</b>：读书摘要、灵感、待办清单、学习记录</li>
 <li><b>个人知识库</b>：按标签整理的技术备忘、工具用法、常用网址</li>
-<li><b>个人网站</b>：勾选「发布到网站」的笔记，会按时间排在你的主页上</li>
+<li><b>个人网站</b>：勾选「发布到网站」的文档，会按时间排在你的主页上</li>
 </ul>
-<h2>排版效果示例</h2>
+<h2>块的排版效果</h2>
 <blockquote>引用块：把重要的句子单独标出来，读起来更清楚。</blockquote>
-<p>支持 <b>加粗</b>、<i>斜体</i>、<u>下划线</u>、<s>删除线</s>，以及行内代码 <code>git commit</code> 和链接 <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>。</p>
-<pre><code>每条笔记 = notes/ 目录下的一个 .html 文件
-网站首页 = 自动读取 notes/index.json 里 published: true 的笔记</code></pre>
+<div data-block="callout" data-emoji="💡">高亮块：适合放提示、结论或需要反复看的内容，点一下左侧图标还能换 emoji。</div>
+<ul class="todo-list">
+<li data-checked="1">在 GitHub 仓库里建好 wiki</li>
+<li data-checked="0">输入 / 试试插入待办清单</li>
+<li data-checked="0">勾选右上角「发布到网站」</li>
+</ul>
+<p>支持 <b>加粗</b>、<i>斜体</i>、<u>下划线</u>、<s>删除线</s>、<mark>高亮</mark>，以及行内代码 <code>git commit</code> 和链接 <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>。</p>
+<pre data-lang="html"><code>每条文档 = notes/ 目录下的一个 .html 文件
+网站首页 = 自动读取 notes/index.json 里 published: true 的文档</code></pre>
+<h2>表格示例</h2>
+<table><tbody><tr><td>功能</td><td>快捷键 / 入口</td></tr><tr><td>插入任意块</td><td>输入 <code>/</code></td></tr><tr><td>保存文档</td><td><code>Ctrl/⌘ + S</code> 或自动保存</td></tr></tbody></table>
 <h2>数据归你</h2>
 <p>即使某天不再用这个页面，仓库里的 <code>notes/</code> 文件夹仍然是一份可以直接打开阅读的完整文档备份。</p>
