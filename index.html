@@ -315,13 +315,31 @@ body.guest .site-view{background:#fff}
 .site-topbar .sb{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
 .site-topbar .sb .mini{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#3370ff,#7aa5ff);
   color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}
-.site-foot{max-width:860px;margin:0 auto;padding:26px 24px 46px;border-top:1px solid var(--line-soft);
+.site-foot{max-width:860px;margin:0 auto;padding:24px 24px 42px;border-top:1px solid var(--line-soft);
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
   font-size:11.5px;color:var(--muted)}
-.owner-link{border:none;background:transparent;color:var(--muted);font-size:11.5px;cursor:pointer;padding:2px 4px}
-.owner-link:hover{color:var(--blue);text-decoration:underline}
+.owner-link{border:none;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;
+  padding:4px;display:inline-flex;align-items:center;gap:4px;opacity:.34;transition:opacity .15s;line-height:1}
+.owner-link .ico{width:13px;height:13px}
+.owner-link .owner-txt{font-size:11px;opacity:0;transition:opacity .15s}
+.owner-link:hover,.owner-link:focus-visible{opacity:.85;outline:none}
+.owner-link:hover .owner-txt,.owner-link:focus-visible .owner-txt{opacity:1}
 .share-btn{height:30px;padding:0 12px;font-size:12px}
 body:not(.guest) .site-foot{display:none}
+/* 精简版所有者登录弹窗 */
+.modal.compact{max-width:360px;padding:22px 24px}
+.modal.compact h2{font-size:16px;display:flex;align-items:center;gap:7px}
+.modal.compact h2 .ico{width:16px;height:16px;color:var(--blue)}
+.modal.compact .desc{margin-bottom:14px;font-size:12px}
+.modal.compact .modal-foot{margin-top:14px}
+.modal details.adv{margin-top:6px;border-top:1px solid var(--line-soft);padding-top:10px}
+.modal details.adv summary{cursor:pointer;font-size:11.5px;color:var(--muted);list-style:none;user-select:none}
+.modal details.adv summary::-webkit-details-marker{display:none}
+.modal details.adv summary::before{content:'▸ ';display:inline-block;transition:transform .15s}
+.modal details.adv[open] summary::before{transform:rotate(90deg)}
+.modal details.adv .field{margin-top:10px}
+.modal.compact .btn-plain{border:1px solid var(--line);background:#fff;color:var(--sub);height:34px;padding:0 14px;border-radius:6px;font-size:12.5px;cursor:pointer}
+.modal.compact .btn-plain:hover{background:var(--hover)}
 
 @media(max-width:1100px){.toc{display:none}.doc{padding:44px 56px 160px}.gutter{left:-48px}}
 @media(max-width:760px){
@@ -434,7 +452,10 @@ body:not(.guest) .site-foot{display:none}
       </div>
       <div class="site-foot">
         <span>我的个人 Wiki · 所有内容存于自己的 GitHub 仓库</span>
-        <button id="ownerLoginBtn" class="owner-link">我是所有者，登录管理 →</button>
+        <button id="ownerLoginBtn" class="owner-link" title="所有者登录（⌘/Ctrl + Shift + L）"
+          aria-label="所有者登录"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="owner-txt">所有者登录</span></button>
       </div>
     </div>
   </main>
@@ -459,20 +480,25 @@ body:not(.guest) .site-foot{display:none}
 
 <!-- 连接 GitHub 弹窗 -->
 <div id="setupModal" class="modal-mask" hidden>
-  <div class="modal">
-    <h2>连接你的 GitHub</h2>
-    <p class="desc">只读浏览<b>不需要令牌</b>；只有新建、编辑或删除文档时才需要填一次，令牌只保存在本机浏览器，不会写进仓库。</p>
+  <div class="modal compact">
+    <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+      stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/>
+      <path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>所有者登录</h2>
+    <p class="desc">输入有本仓库写权限的 GitHub 令牌进入编辑模式。令牌只保存在当前浏览器，不会写入仓库。</p>
     <div id="setupErr" class="err" hidden></div>
-    <div class="field"><label>GitHub 用户名</label><input id="cfgOwner" type="text" placeholder="例如：qiruipeng"></div>
-    <div class="field"><label>仓库名</label><input id="cfgRepo" type="text" placeholder="wiki"></div>
-    <div class="field"><label>分支</label><input id="cfgBranch" type="text" value="main"></div>
-    <div class="field"><label>访问令牌（Personal Access Token）</label>
-      <input id="cfgToken" type="password" placeholder="github_pat_...">
-      <div class="help">Fine-grained token，仅授权这个仓库，权限 <b>Contents: Read and write</b>。<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">去 GitHub 生成 →</a></div>
+    <div class="field"><label>访问令牌</label>
+      <input id="cfgToken" type="password" placeholder="github_pat_..." autocomplete="off">
+      <div class="help">权限 <b>Contents: Read and write</b>。<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">去 GitHub 生成 →</a></div>
     </div>
+    <details id="setupAdv" class="adv">
+      <summary>高级设置：仓库地址</summary>
+      <div class="field"><label>GitHub 用户名</label><input id="cfgOwner" type="text" placeholder="例如：qiruipeng"></div>
+      <div class="field"><label>仓库名</label><input id="cfgRepo" type="text" placeholder="wiki"></div>
+      <div class="field"><label>分支</label><input id="cfgBranch" type="text" value="main"></div>
+    </details>
     <div class="modal-foot">
-      <button id="setupGuest" class="btn">仅只读浏览</button>
-      <button id="setupSave" class="btn primary">保存并开始</button>
+      <button id="setupCancel" class="btn-plain" type="button">取消</button>
+      <button id="setupSave" class="btn primary" type="button">进入编辑</button>
     </div>
   </div>
 </div>
@@ -1209,30 +1235,35 @@ async function openReader(id){
 }
 
 /* ---------- 设置与启动 ---------- */
-function showSetup(msg){
+function showSetup(msg,expandAdv=false){
   hideCtx();hideSlash();hideFmtBar();
   const g=inferCfg();
   $('cfgOwner').value=cfg?cfg.owner:g.owner;
   $('cfgRepo').value=cfg?cfg.repo:g.repo;
   $('cfgBranch').value=cfg?cfg.branch:g.branch;
   $('cfgToken').value=cfg?cfg.token:'';
+  $('setupAdv').open=expandAdv;
   if(msg){$('setupErr').textContent=msg;$('setupErr').hidden=false;}else $('setupErr').hidden=true;
   $('setupModal').hidden=false;
+  setTimeout(()=>$('cfgToken').focus(),30);
 }
 function applyMode(){document.body.classList.toggle('guest',guest);}
 function enterGuest(){
   guest=true;cfg=null;$('setupModal').hidden=true;
   applyMode();
 }
+let justLoggedIn=false;
 async function startApp(){
   $('setupModal').hidden=true;
   try{
     items=await loadIndex();
   }catch(e){
+    if(justLoggedIn){justLoggedIn=false;enterGuest();showSetup(e.message);return;}
     if(location.hostname.endsWith('.github.io')){
       enterGuest();items=await loadIndex();toast('令牌已失效，已切换为只读浏览');
     }else{showSetup('连接失败：'+e.message);return;}
   }
+  justLoggedIn=false;
   applyMode();
   $('app').hidden=false;
   $('newBtnText').textContent='新建文档';
@@ -1249,11 +1280,12 @@ async function startApp(){
 $('setupSave').onclick=()=>{
   const c={owner:$('cfgOwner').value.trim(),repo:$('cfgRepo').value.trim(),
     branch:$('cfgBranch').value.trim()||'main',token:$('cfgToken').value.trim()};
-  if(!c.owner||!c.repo||!c.token){$('setupErr').textContent='用户名、仓库名和访问令牌都要填写';$('setupErr').hidden=false;return;}
-  saveCfg(c);guest=false;pubCache={};startApp();
+  if(!c.owner||!c.repo||!c.token){$('setupErr').textContent='请填写访问令牌（仓库地址可在高级设置中修改）';$('setupErr').hidden=false;return;}
+  saveCfg(c);guest=false;pubCache={};justLoggedIn=true;startApp();
 };
-$('setupGuest').onclick=()=>{enterGuest();startApp();};
-$('settingsBtn').onclick=()=>{showSetup();$('sidebar').classList.remove('open');$('sbMask').hidden=true;};
+$('setupCancel').onclick=()=>{$('setupModal').hidden=true;if(cfg&&cfg.token)showSetup();};
+$('cfgToken').addEventListener('keydown',e=>{if(e.key==='Enter'){$('setupSave').click();}});
+$('settingsBtn').onclick=()=>{showSetup('',true);$('sidebar').classList.remove('open');$('sbMask').hidden=true;};
 $('newBtn').onclick=()=>{$('sidebar').classList.remove('open');$('sbMask').hidden=true;newNote();};
 $('siteBtn').onclick=()=>{$('sidebar').classList.remove('open');$('sbMask').hidden=true;showSite();};
 $('moreBtn').onclick=()=>openMoreMenu($('moreBtn'));
@@ -1342,6 +1374,9 @@ document.addEventListener('mousedown',e=>{
   if(!e.target.closest('#fmtBar'))hideFmtBar();
 });
 document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.shiftKey&&e.key.toLowerCase()==='l'){
+    e.preventDefault();showSetup();return;
+  }
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveNote(true);return;}
   if(!guest&&(e.metaKey||e.ctrlKey)&&['b','i','u'].includes(e.key.toLowerCase())){
     const sel=window.getSelection();
@@ -1368,7 +1403,13 @@ window.addEventListener('resize',()=>{
 
 cfg=loadCfg();
 if(cfg&&cfg.token)startApp();
-else{enterGuest();startApp();}
+else{
+  enterGuest();startApp();
+  if(location.hash==='#login'||location.hash==='#admin')showSetup();
+}
+window.addEventListener('hashchange',()=>{
+  if(location.hash==='#login'||location.hash==='#admin')showSetup();
+});
 </script>
 </body>
 </html>
