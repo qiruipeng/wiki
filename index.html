@@ -132,13 +132,6 @@ a:hover{text-decoration:underline}
 .blk{position:relative;padding:3px 0;margin:2px 0;min-height:30px}
 .blk.focused::before{content:"";position:absolute;left:-12px;top:5px;bottom:5px;width:2px;
   background:var(--blue);border-radius:2px;opacity:.65}
-.blk:hover>.gutter,.blk.focused>.gutter{opacity:1}
-.gutter{position:absolute;left:-56px;top:4px;display:flex;align-items:center;gap:1px;opacity:0;
-  transition:opacity .12s;user-select:none}
-.gbtn{width:22px;height:24px;border:none;background:transparent;color:var(--muted);border-radius:5px;
-  cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;padding:0}
-.gbtn:hover{background:var(--hover);color:var(--blue)}
-.gbtn.menu{font-size:15px;letter-spacing:-3px;padding-right:3px}
 .ed{outline:none;min-height:28px;white-space:pre-wrap;word-break:break-word;letter-spacing:.005em}
 .ed:empty::before{content:attr(data-ph);color:#c2c6cf;pointer-events:none}
 .ed a{text-decoration:underline;text-underline-offset:2px}
@@ -357,14 +350,13 @@ body:not(.guest) .site-foot{display:none}
 .modal.compact .btn-plain{border:1px solid var(--line);background:#fff;color:var(--sub);height:34px;padding:0 14px;border-radius:6px;font-size:12.5px;cursor:pointer}
 .modal.compact .btn-plain:hover{background:var(--hover)}
 
-@media(max-width:1100px){.toc{display:none}.doc{padding:44px 56px 160px}.gutter{left:-48px}}
+@media(max-width:1100px){.toc{display:none}.doc{padding:44px 56px 160px}}
 @media(max-width:760px){
   .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:40;transform:translateX(-100%);transition:transform .2s;box-shadow:var(--shadow)}
   .sidebar.open{transform:translateX(0)}
   .sb-mask{position:fixed;inset:0;background:rgba(31,35,41,.3);z-index:35}
   .doc{padding:28px 22px 140px}
   .doc-title{font-size:26px}
-  .gutter{position:static;opacity:1;justify-content:flex-end;margin-bottom:2px}
   .reader{padding:24px 20px 50px}
   .post-grid{grid-template-columns:1fr}
 }
@@ -746,10 +738,6 @@ function phOf(b){return (BLOCK_TYPES.find(x=>x.t===b.type)||BLOCK_TYPES[0]).ph;}
 function makeBlockEl(b,idx){
   const el=document.createElement('div');
   el.className='blk';el.dataset.type=b.type;el.dataset.id=b.id;
-  const g=document.createElement('div');g.className='gutter';g.draggable=false;
-  g.innerHTML='<button class="gbtn add" type="button" draggable="false" title="在下方插入块">+</button>'+
-    '<button class="gbtn menu" type="button" draggable="false" title="块操作">⋮⋮</button>';
-  el.appendChild(g);
   const body=document.createElement('div');body.className='blk-body';
   const ro=guest?' readonly':'';
   const ce=guest?'false':'true';
@@ -1113,18 +1101,6 @@ function showCtxMenu(itemsList,x,y,title){
   });
 }
 function hideCtx(){$('ctxMenu').hidden=true;}
-function openBlkMenu(id,btn){
-  const r=btn.getBoundingClientRect();
-  const list=[
-    ...BLOCK_TYPES.map(x=>({icon:x.icon,name:'转为'+x.name,fn:()=>setBlockType(id,x.t)})),
-    {sep:true},
-    {icon:'↑',name:'上移一块',fn:()=>moveBlock(id,-1)},
-    {icon:'↓',name:'下移一块',fn:()=>moveBlock(id,1)},
-    {icon:'⧉',name:'复制此块',fn:()=>dupBlock(id)},
-    {icon:'🗑',name:'删除此块',danger:true,fn:()=>delBlock(id)}
-  ];
-  showCtxMenu(list,r.left,r.bottom+4);
-}
 function openMoreMenu(btn){
   if(guest){
     showCtxMenu([{icon:'🔗',name:'复制网站地址',fn:()=>{navigator.clipboard?.writeText(location.href);toast('已复制当前网址');}}],
@@ -1132,17 +1108,26 @@ function openMoreMenu(btn){
     return;
   }
   const it=items.find(i=>i.id===currentId);
+  const bid=activeBlock&&findBlock(activeBlock)?activeBlock:blocks[blocks.length-1]?.id;
+  const r=btn.getBoundingClientRect();
   showCtxMenu([
     {icon:'📤',name:it?.published?'取消发布':'发布到个人网站',fn:()=>{
       $('published').checked=!$('published').checked;onPubChange();}},
     {icon:'💾',name:'立即保存',fn:()=>saveNote(true)},
+    ...(bid?[
+      {sep:true},
+      {icon:'↑',name:'上移当前块',fn:()=>moveBlock(bid,-1)},
+      {icon:'↓',name:'下移当前块',fn:()=>moveBlock(bid,1)},
+      {icon:'⧉',name:'复制当前块',fn:()=>dupBlock(bid)},
+      {icon:'🗑',name:'删除当前块',danger:true,fn:()=>delBlock(bid)}
+    ]:[]),
+    {sep:true},
     {icon:'⬇',name:'导出当前文档 HTML',fn:()=>{
       const blob=new Blob([blocksToHtml()],{type:'text/html;charset=utf-8'});
       const a=document.createElement('a');a.href=URL.createObjectURL(blob);
       a.download=(it?.title||'文档')+'.html';a.click();URL.revokeObjectURL(a.href);}},
-    {sep:true},
     {icon:'🗑',name:'删除这篇文档',danger:true,fn:()=>deleteNote()}
-  ],btn.getBoundingClientRect().left-170,btn.getBoundingClientRect().bottom+4);
+  ],r.right-220,r.bottom+4);
 }
 
 /* ---------- 保存 ---------- */
@@ -1399,7 +1384,7 @@ $('tbInsert').onclick=()=>{
     if(x.t==='image')promptImage(nb);
     else focusBlock(nb.id,true);
     $('blkType').value=x.t;
-  }})),r.left-60,r.bottom+4,'插入新块');
+  }})),r.right-220,r.bottom+4,'插入新块');
 };
 $('docIcon').onclick=()=>{
   if(guest)return;
@@ -1434,11 +1419,6 @@ $('blocks').addEventListener('focusin',e=>{
 $('blocks').addEventListener('click',e=>{
   const el=e.target.closest('.blk');if(!el)return;
   const b=findBlock(el.dataset.id);if(!b)return;
-  if(e.target.closest('.gbtn.add')){
-    if(guest)return;
-    const nb=insertBlockAfter(b.id,'p','');focusBlock(nb.id,true);markDirty();return;
-  }
-  if(e.target.closest('.gbtn.menu')){if(!guest)openBlkMenu(b.id,e.target.closest('.gbtn.menu'));return;}
   if(e.target.classList.contains('todo-box')){
     syncBlockFromDom(el);renderToc();markDirty();return;
   }
@@ -1475,7 +1455,6 @@ $('blocks').addEventListener('focusin',e=>{
   const blk=e.target.closest('.blk');
   if(blk){activeBlock=blk.dataset.id;syncToolbar();}
 });
-document.addEventListener('dragstart',e=>{if(e.target.closest('.gutter'))e.preventDefault();});
 document.addEventListener('mouseup',()=>setTimeout(showFmtBar,10));
 document.addEventListener('mousedown',e=>{
   if(!e.target.closest('#slashMenu')&&!e.target.closest('#ctxMenu')){hideCtx();}
