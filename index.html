@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我的云文档</title>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--text:#1f2430;--muted:#6b7280;--line:#e5e7ef;
+  --accent:#4f46e5;--accent-soft:#eef2ff;--danger:#dc2626;--ok:#059669;
+  --shadow:0 1px 3px rgba(16,24,40,.05),0 6px 20px rgba(16,24,40,.04)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+button,input{font:inherit}
+a{color:var(--accent);text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;
+  border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);
+  cursor:pointer;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:#c7cbd9}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#4338ca}
+.btn.danger{color:var(--danger)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{background:#eceef5;color:var(--text)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input[type=text],input[type=password],input[type=search]{padding:9px 12px;border:1px solid var(--line);
+  border-radius:9px;background:#fff;outline:none;color:var(--text)}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+[hidden]{display:none!important}
+
+/* 配置页 */
+.setup{max-width:440px;margin:9vh auto;background:var(--card);padding:30px;border-radius:16px;
+  border:1px solid var(--line);box-shadow:var(--shadow)}
+.setup h1{margin:0 0 6px;font-size:22px}
+.setup .desc{color:var(--muted);font-size:13px;margin:0 0 22px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+.field input{width:100%}
+.help{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5}
+.help a{text-decoration:underline}
+.err{background:#fef2f2;color:#b91c1c;padding:10px 12px;border-radius:9px;font-size:13px;margin-bottom:14px}
+
+/* 主布局 */
+.app{display:flex;min-height:100vh}
+.sidebar{width:270px;flex:none;background:var(--card);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;padding:16px 12px;height:100vh;position:sticky;top:0}
+.brand{font-size:17px;font-weight:600;padding:4px 8px 14px;display:flex;align-items:center;gap:8px}
+.brand .dot{width:10px;height:10px;border-radius:3px;background:var(--accent)}
+#newBtn{width:100%;margin-bottom:10px}
+#search{width:100%;margin-bottom:10px}
+#list{flex:1;overflow:auto;margin:0 -4px;padding:0 4px}
+.nitem{padding:10px 11px;border-radius:9px;cursor:pointer;margin-bottom:3px;border:1px solid transparent}
+.nitem:hover{background:#f4f5fa}
+.nitem.active{background:var(--accent-soft);border-color:#dcdcfb}
+.nitem .nt{font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nitem .nm{font-size:12px;color:var(--muted);margin-top:3px;display:flex;gap:6px;align-items:center}
+.badge{font-size:11px;background:#ecfdf5;color:#047857;padding:1px 6px;border-radius:5px}
+.side-foot{border-top:1px solid var(--line);padding-top:10px;display:flex;gap:6px}
+.side-foot .btn{flex:1;font-size:13px;padding:7px 6px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:10px;padding:14px 22px;background:var(--card);
+  border-bottom:1px solid var(--line);flex-wrap:wrap}
+#title{border:none!important;box-shadow:none!important;font-size:20px;font-weight:600;flex:1;min-width:160px;padding:4px 2px!important}
+#title:focus{background:#fafbff;border-radius:6px}
+#status{font-size:12px;color:var(--muted);min-width:60px;text-align:right}
+.switch{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.meta{padding:8px 22px 0;background:var(--card)}
+#tags{border:none!important;box-shadow:none!important;font-size:12px;color:var(--muted);width:100%;padding:3px 2px!important}
+.toolbar{display:flex;gap:3px;flex-wrap:wrap;padding:8px 20px;background:var(--card);
+  border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.tbtn{min-width:32px;height:30px;padding:0 8px;border:1px solid transparent;background:transparent;
+  border-radius:6px;cursor:pointer;color:var(--text);font-size:13px}
+.tbtn:hover{background:#f1f2f8}
+.tbtn b{font-weight:600}
+.sep{width:1px;background:var(--line);margin:4px 5px}
+.editor-wrap{flex:1;padding:24px 22px 80px}
+.editor{max-width:820px;margin:0 auto;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;min-height:60vh;padding:30px 34px;box-shadow:var(--shadow);outline:none;
+  font-size:15px;line-height:1.85}
+.editor:focus{border-color:#d7d8f5}
+.editor h1{font-size:26px;margin:.6em 0 .4em}
+.editor h2{font-size:21px;margin:.7em 0 .4em}
+.editor h3{font-size:17px;margin:.7em 0 .4em}
+.editor p{margin:.5em 0}
+.editor blockquote{border-left:3px solid var(--accent);margin:1em 0;padding:4px 14px;
+  color:var(--muted);background:#fafaff}
+.editor pre{background:#f4f5f9;padding:12px 14px;border-radius:8px;overflow:auto;font-size:13px}
+.editor code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f4f9;padding:1px 5px;border-radius:4px}
+.editor pre code{background:none;padding:0}
+.editor img{max-width:100%}
+.editor a{text-decoration:underline}
+.empty-edit{color:#a1a6b4}
+
+/* 个人网站视图 */
+.site-head{max-width:820px;margin:0 auto;padding:44px 24px 20px;text-align:center}
+.site-head h1{font-size:30px;margin:0 0 8px;letter-spacing:-.02em}
+.site-head p{color:var(--muted);margin:0 0 18px;font-size:14px}
+.site-body{max-width:820px;margin:0 auto;padding:0 22px 80px}
+.post-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 24px;
+  margin-bottom:14px;box-shadow:var(--shadow);cursor:pointer}
+.post-card:hover{border-color:#c9cbe8}
+.post-card h2{margin:0 0 6px;font-size:18px;font-weight:600}
+.post-card .pm{font-size:12px;color:var(--muted);margin-bottom:8px}
+.post-card .pe{color:#4b5563;font-size:14px;display:-webkit-box;-webkit-line-clamp:3;
+  -webkit-box-orient:vertical;overflow:hidden}
+.reader{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px 34px;
+  box-shadow:var(--shadow);line-height:1.85}
+.reader h1{font-size:26px;margin-top:0}
+.reader img{max-width:100%}
+.reader pre{background:#f4f5f9;padding:12px 14px;border-radius:8px;overflow:auto}
+.reader blockquote{border-left:3px solid var(--accent);margin:1em 0;padding:4px 14px;color:var(--muted)}
+.reader code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f4f9;padding:1px 5px;border-radius:4px}
+.reader pre code{background:none;padding:0}
+.tags-row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 18px}
+.chip{font-size:12px;background:var(--accent-soft);color:#4338ca;padding:2px 9px;border-radius:6px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#1f2430;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;
+  opacity:0;pointer-events:none;transition:.2s;z-index:50}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:760px){
+  .app{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:static;border-right:none;border-bottom:1px solid var(--line)}
+  #list{max-height:180px}
+  .topbar{padding:10px 14px}
+  .editor-wrap{padding:14px 12px 60px}
+  .editor{padding:20px 18px;min-height:50vh}
+}
+</style>
+</head>
+<body>
+
+<div id="setup" class="setup" hidden>
+  <h1>连接你的 GitHub</h1>
+  <p class="desc">一次配置，之后所有笔记都自动存进你自己的仓库。</p>
+  <div id="setupErr" class="err" hidden></div>
+  <div class="field"><label>GitHub 用户名</label><input id="cfgOwner" type="text" placeholder="例如：zhangsan"></div>
+  <div class="field"><label>仓库名</label><input id="cfgRepo" type="text" placeholder="wiki"></div>
+  <div class="field"><label>分支</label><input id="cfgBranch" type="text" value="main"></div>
+  <div class="field"><label>访问令牌（Personal Access Token）</label>
+    <input id="cfgToken" type="password" placeholder="ghp_... 或 github_pat_...">
+    <div class="help">在 GitHub → 头像 → Settings → Developer settings → Personal access tokens → 生成 <b>Fine-grained token</b>，只选这个仓库，权限勾 <b>Contents: Read and write</b>。<br>令牌只保存在这台设备的浏览器里，不会写进仓库。<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">去 GitHub 生成 →</a></div>
+  </div>
+  <button id="setupSave" class="btn primary" style="width:100%">保存并开始</button>
+  <button id="setupGuest" class="btn ghost" style="width:100%;margin-top:8px">只浏览已发布的笔记（不登录）</button>
+</div>
+
+<div id="app" class="app" hidden>
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span>我的云文档</div>
+    <button id="newBtn" class="btn primary">＋ 新建笔记</button>
+    <input id="search" type="search" placeholder="搜索笔记...">
+    <div id="list"></div>
+    <div class="side-foot">
+      <button id="siteBtn" class="btn">我的网站</button>
+      <button id="settingsBtn" class="btn">设置</button>
+    </div>
+  </aside>
+  <main class="main">
+    <div id="editorView" style="display:flex;flex-direction:column;flex:1">
+      <div class="topbar">
+        <input id="title" type="text" placeholder="无标题笔记">
+        <span id="status"></span>
+        <label class="switch"><input type="checkbox" id="published"> 发布到网站</label>
+        <button id="saveBtn" class="btn primary">保存</button>
+        <button id="deleteBtn" class="btn danger">删除</button>
+      </div>
+      <div class="meta"><input id="tags" type="text" placeholder="标签（逗号分隔，可不填）"></div>
+      <div class="toolbar" id="toolbar">
+        <button class="tbtn" data-cmd="formatBlock" data-val="h1" title="大标题"><b>H1</b></button>
+        <button class="tbtn" data-cmd="formatBlock" data-val="h2" title="标题"><b>H2</b></button>
+        <button class="tbtn" data-cmd="formatBlock" data-val="p" title="正文">正文</button>
+        <span class="sep"></span>
+        <button class="tbtn" data-cmd="bold" title="加粗"><b>B</b></button>
+        <button class="tbtn" data-cmd="italic" title="斜体"><i>I</i></button>
+        <button class="tbtn" data-cmd="underline" title="下划线"><u>U</u></button>
+        <button class="tbtn" data-cmd="strikeThrough" title="删除线"><s>S</s></button>
+        <span class="sep"></span>
+        <button class="tbtn" data-cmd="insertUnorderedList" title="无序列表">• 列表</button>
+        <button class="tbtn" data-cmd="insertOrderedList" title="有序列表">1. 列表</button>
+        <button class="tbtn" data-cmd="formatBlock" data-val="blockquote" title="引用">❝ 引用</button>
+        <button class="tbtn" data-act="code" title="代码">&lt;/&gt;</button>
+        <button class="tbtn" data-act="link" title="插入链接">🔗 链接</button>
+        <span class="sep"></span>
+        <button class="tbtn" data-cmd="removeFormat" title="清除格式">清除格式</button>
+      </div>
+      <div class="editor-wrap">
+        <div id="editor" class="editor" contenteditable="true" spellcheck="false"></div>
+      </div>
+    </div>
+
+    <div id="siteView" hidden>
+      <div class="site-head">
+        <h1>我的个人网站</h1>
+        <p id="siteSub">所有笔记都存在我自己的 GitHub 仓库里</p>
+        <button id="backBtn" class="btn">返回编辑</button>
+      </div>
+      <div class="site-body">
+        <div id="siteList"></div>
+        <div id="reader" class="reader" hidden></div>
+      </div>
+    </div>
+  </main>
+</div>
+<div id="toast"></div>
+
+<script>
+const KEY = 'my_cloud_docs_cfg_v1';
+let cfg = null, items = [], currentId = null, guest = false;
+const $ = id => document.getElementById(id);
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2400); }
+function esc(s){ const d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+function today(){ return new Date().toISOString().slice(0,10); }
+function utf8ToBase64(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = ''; for(let i=0;i<bytes.length;i+=0x8000) bin += String.fromCharCode(...bytes.subarray(i,i+0x8000));
+  return btoa(bin);
+}
+function base64ToUtf8(b64){
+  const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function sanitize(html){
+  const doc = new DOMParser().parseFromString('<div>'+html+'</div>','text/html');
+  const allowed = new Set(['P','DIV','BR','H1','H2','H3','H4','STRONG','B','EM','I','U','S','STRIKE',
+    'UL','OL','LI','BLOCKQUOTE','PRE','CODE','A','HR','SPAN','TABLE','THEAD','TBODY','TR','TD','TH','IMG']);
+  function clean(node){
+    [...node.childNodes].forEach(child=>{
+      if(child.nodeType===3) return;
+      if(child.nodeType!==1){ child.remove(); return; }
+      if(!allowed.has(child.tagName)){ child.replaceWith(...child.childNodes); clean(node); return; }
+      [...child.attributes].forEach(a=>{
+        const n=a.name.toLowerCase(), v=a.value.trim();
+        let keep=false;
+        if(n==='href' && child.tagName==='A' && /^(https?:|mailto:)/i.test(v)) keep=true;
+        if(n==='src' && child.tagName==='IMG' && /^https?:\/\//i.test(v)) keep=true;
+        if(n==='alt' && child.tagName==='IMG') keep=true;
+        if(!keep) child.removeAttribute(a.name);
+      });
+      if(child.tagName==='A'){ child.setAttribute('target','_blank'); child.setAttribute('rel','noopener noreferrer'); }
+      clean(child);
+    });
+  }
+  clean(doc.body.firstChild);
+  return doc.body.firstChild.innerHTML;
+}
+function stripTags(html){ const d=document.createElement('div'); d.innerHTML=html; return (d.textContent||'').trim(); }
+
+function inferCfg(){
+  const host = location.hostname;
+  if(host.endsWith('.github.io')){
+    const owner = host.slice(0,-10);
+    const parts = location.pathname.split('/').filter(Boolean);
+    return {owner, repo: parts[0] || owner+'.github.io', branch:'main', token:''};
+  }
+  return {owner:'', repo:'wiki', branch:'main', token:''};
+}
+function loadCfg(){ try{ return JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ return null; } }
+function saveCfg(c){ localStorage.setItem(KEY, JSON.stringify(c)); cfg=c; }
+
+async function gh(path, method='GET', payload=null){
+  const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}` + (method==='GET' ? `?ref=${encodeURIComponent(cfg.branch)}` : '');
+  const opts = {method, headers:{Authorization:'Bearer '+cfg.token, Accept:'application/vnd.github+json',
+    'X-GitHub-Api-Version':'2022-11-28', 'Content-Type':'application/json'}};
+  if(payload) opts.body = JSON.stringify(payload);
+  const r = await fetch(url, opts);
+  if(r.status===404) return null;
+  if(!r.ok){
+    let msg = 'GitHub 返回 '+r.status;
+    try{ const j=await r.json(); if(j.message) msg=j.message; }catch(e){}
+    if(r.status===401) msg='令牌无效或已过期，请点「设置」重新填写';
+    if(r.status===403) msg='令牌权限不足（需要该仓库 Contents 读写权限）或 API 限流，请稍后再试';
+    throw new Error(msg);
+  }
+  return r.json();
+}
+async function getFile(path){
+  const d = await gh(path);
+  return d ? {content: base64ToUtf8(d.content.replace(/\s/g,'')), sha:d.sha} : null;
+}
+async function putFile(path, content, message, sha){
+  const body = {message, content:utf8ToBase64(content), branch:cfg.branch};
+  if(sha) body.sha = sha;
+  return gh(path, 'PUT', body);
+}
+async function loadIndex(){
+  if(guest){
+    try{
+      const r = await fetch('notes/index.json?t='+Date.now());
+      if(!r.ok) return [];
+      const arr = await r.json(); return Array.isArray(arr)?arr:[];
+    }catch(e){ return []; }
+  }
+  const f = await getFile('notes/index.json');
+  if(!f) return [];
+  try{ const arr=JSON.parse(f.content); return Array.isArray(arr)?arr:[]; }catch(e){ return []; }
+}
+async function saveIndex(list){
+  if(guest) throw new Error('只读模式不能保存');
+  const f = await getFile('notes/index.json');
+  await putFile('notes/index.json', JSON.stringify(list,null,2), '更新笔记索引', f?f.sha:null);
+}
+async function getBody(id){
+  if(guest){
+    const r = await fetch('notes/'+encodeURIComponent(id)+'.html?t='+Date.now());
+    return r.ok ? await r.text() : '';
+  }
+  const f = await getFile('notes/'+id+'.html');
+  return f ? f.content : '';
+}
+
+function renderList(){
+  const q = ($('search').value||'').trim().toLowerCase();
+  const sorted = [...items].sort((a,b)=>(b.updated||b.date||'').localeCompare(a.updated||a.date||''));
+  const shown = q ? sorted.filter(i=>[i.title,i.tags].join(' ').toLowerCase().includes(q)) : sorted;
+  $('list').innerHTML = shown.length ? shown.map(i=>`<div class="nitem ${i.id===currentId?'active':''}" data-id="${esc(i.id)}">
+    <div class="nt">${esc(i.title||'无标题笔记')}</div>
+    <div class="nm"><span>${esc((i.updated||i.date||'').slice(0,10))}</span>${i.published?'<span class="badge">已发布</span>':''}</div>
+  </div>`).join('') : '<div style="padding:18px 10px;color:var(--muted);font-size:13px">还没有笔记，点「＋ 新建笔记」开始</div>';
+  document.querySelectorAll('.nitem').forEach(el=>el.onclick=()=>openNote(el.dataset.id));
+}
+async function openNote(id){
+  $('siteView').hidden=true; $('editorView').hidden=false;
+  currentId = id;
+  const it = items.find(i=>i.id===id);
+  if(!it){ return; }
+  $('title').value = it.title||'';
+  $('tags').value = (it.tags||[]).join(', ');
+  $('published').checked = !!it.published;
+  $('status').textContent = '加载中...';
+  try{
+    $('editor').innerHTML = sanitize(await getBody(id));
+    $('status').textContent = '';
+  }catch(e){ toast('读取失败：'+e.message); $('status').textContent=''; }
+  renderList();
+}
+function newNote(){
+  $('siteView').hidden=true; $('editorView').hidden=false;
+  const id = 'note-'+new Date().toISOString().replace(/[-:T]/g,'').slice(0,14)+'-'+Math.random().toString(36).slice(2,6);
+  const item = {id, title:'', date:today(), updated:today(), tags:[], published:false};
+  items.unshift(item);
+  currentId = id;
+  $('title').value=''; $('tags').value=''; $('published').checked=false;
+  $('editor').innerHTML='<p><br></p>';
+  $('title').focus();
+  renderList();
+}
+async function saveNote(){
+  if(guest){ toast('只读模式不能保存，请先点「设置」连接 GitHub'); return; }
+  const title = $('title').value.trim() || '无标题笔记';
+  const body = sanitize($('editor').innerHTML);
+  const tags = ($('tags').value||'').split(/[,，、;；]+/).map(s=>s.trim()).filter(Boolean).slice(0,10);
+  const published = $('published').checked;
+  const it = items.find(i=>i.id===currentId);
+  if(!it){ toast('请先新建或选择一条笔记'); return; }
+  it.title=title; it.tags=tags; it.published=published; it.updated=today();
+  $('status').textContent='保存中...';
+  try{
+    const f = await getFile('notes/'+it.id+'.html');
+    await putFile('notes/'+it.id+'.html', body, '保存笔记：'+title, f?f.sha:null);
+    await saveIndex(items);
+    $('status').textContent='已保存';
+    renderList();
+    hydratePreviews();
+    toast('已保存到你的 GitHub 仓库');
+  }catch(e){ $('status').textContent='保存失败'; toast('保存失败：'+e.message); }
+}
+async function deleteNote(){
+  if(guest){ toast('只读模式不能删除'); return; }
+  const it = items.find(i=>i.id===currentId);
+  if(!it) return;
+  if(!confirm('确定删除「'+(it.title||'无标题笔记')+'」吗？此操作会删除仓库里的对应文件。')) return;
+  try{
+    const f = await getFile('notes/'+it.id+'.html');
+    if(f) await gh('notes/'+it.id+'.html','DELETE',{message:'删除笔记：'+it.title, sha:f.sha, branch:cfg.branch});
+    items = items.filter(i=>i.id!==it.id);
+    await saveIndex(items);
+    currentId=null; $('title').value=''; $('tags').value=''; $('editor').innerHTML=''; $('status').textContent='';
+    renderList(); toast('已删除');
+  }catch(e){ toast('删除失败：'+e.message); }
+}
+function showSite(){
+  $('editorView').hidden=true; $('siteView').hidden=false;
+  const pub = items.filter(i=>i.published).sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
+  $('reader').hidden=true; $('siteList').hidden=false;
+  $('siteList').innerHTML = pub.length ? pub.map(i=>`<div class="post-card" data-id="${esc(i.id)}">
+    <h2>${esc(i.title||'无标题笔记')}</h2>
+    <div class="pm">${esc((i.updated||i.date||'').slice(0,10))} ${(i.tags||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join(' ')}</div>
+    <div class="pe">${esc(stripTags(pubCache[i.id]||'').slice(0,220))}</div>
+  </div>`).join('') : '<div style="text-align:center;padding:60px 20px;color:var(--muted)">还没有发布任何笔记。<br>在编辑器里勾选「发布到网站」并保存即可出现在这里。</div>';
+  document.querySelectorAll('.post-card').forEach(el=>el.onclick=()=>openReader(el.dataset.id));
+}
+const pubCache = {};
+async function hydratePreviews(){
+  for(const it of items.filter(i=>i.published)){
+    try{ pubCache[it.id] = await getBody(it.id); }catch(e){ pubCache[it.id]=''; }
+  }
+  if(!$('siteView').hidden) showSite();
+}
+async function openReader(id){
+  const it = items.find(i=>i.id===id); if(!it) return;
+  $('siteList').hidden=true; $('reader').hidden=false;
+  $('reader').innerHTML = `<h1>${esc(it.title||'无标题笔记')}</h1>
+    <div class="pm" style="font-size:12px;color:var(--muted)">${esc((it.updated||i_date(it)).slice(0,10))}</div>
+    <div class="tags-row">${(it.tags||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>
+    <div>${sanitize(await getBody(id))}</div>
+    <p style="margin-top:30px"><button id="readerBack" class="btn">← 返回列表</button></p>`;
+  $('readerBack').onclick=()=>{ $('reader').hidden=true; $('siteList').hidden=false; };
+}
+function i_date(it){ return it.date||''; }
+
+function showSetup(msg){
+  $('app').hidden=true; $('setup').hidden=false;
+  const g = inferCfg();
+  $('cfgOwner').value = cfg?cfg.owner:g.owner;
+  $('cfgRepo').value = cfg?cfg.repo:g.repo;
+  $('cfgBranch').value = cfg?cfg.branch:g.branch;
+  $('cfgToken').value = cfg?cfg.token:'';
+  if(msg){ $('setupErr').textContent=msg; $('setupErr').hidden=false; } else $('setupErr').hidden=true;
+}
+async function startApp(){
+  $('setup').hidden=true; $('app').hidden=true;
+  try{
+    items = await loadIndex();
+    $('app').hidden=false;
+    if(guest){
+      document.querySelectorAll('#newBtn,#saveBtn,#deleteBtn,#published,#title,#tags,#editor').forEach(el=>{
+        if(el.tagName==='INPUT' || el.id==='editor') el.readOnly=true;
+        if(el.id==='editor') el.contentEditable='false';
+        el.disabled=true;
+      });
+      $('siteBtn').click();
+      $('siteSub').textContent='只读浏览模式 · 连接 GitHub 后可编辑自己的笔记';
+      $('backBtn').hidden=true;
+      hydratePreviews();
+    }else{
+      if(items.length) await openNote(items[0].id);
+      else { $('editor').innerHTML='<p><br></p>'; renderList(); }
+      hydratePreviews();
+    }
+  }catch(e){ showSetup('连接失败：'+e.message); }
+}
+
+$('setupSave').onclick=()=>{
+  const c={owner:$('cfgOwner').value.trim(),repo:$('cfgRepo').value.trim(),
+    branch:$('cfgBranch').value.trim()||'main',token:$('cfgToken').value.trim()};
+  if(!c.owner||!c.repo||!c.token){ $('setupErr').textContent='用户名、仓库名和访问令牌都要填写'; $('setupErr').hidden=false; return; }
+  guest=false; saveCfg(c); startApp();
+};
+$('setupGuest').onclick=()=>{ guest=true; startApp(); };
+$('settingsBtn').onclick=()=>showSetup();
+$('newBtn').onclick=newNote;
+$('saveBtn').onclick=saveNote;
+$('deleteBtn').onclick=deleteNote;
+$('siteBtn').onclick=showSite;
+$('backBtn').onclick=()=>{ $('siteView').hidden=true; $('editorView').hidden=false; };
+$('search').oninput=renderList;
+$('toolbar').onclick=e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  $('editor').focus();
+  if(b.dataset.cmd) document.execCommand(b.dataset.cmd,false,b.dataset.val||null);
+  if(b.dataset.act==='link'){ const u=prompt('输入链接地址（https://...）'); if(u) document.execCommand('createLink',false,u); }
+  if(b.dataset.act==='code'){
+    const sel=window.getSelection(); const txt=sel.toString()||'代码';
+    document.execCommand('insertHTML',false,'<pre><code>'+esc(txt)+'</code></pre>&nbsp;');
+  }
+};
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){ e.preventDefault(); saveNote(); }
+});
+
+cfg = loadCfg();
+if(cfg && cfg.token) startApp();
+else if(location.hostname.endsWith('.github.io')) showSetup();
+else { guest=true; $('settingsBtn').textContent='连接 GitHub'; startApp(); }
+</script>
+</body>
+</html>
