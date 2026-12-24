@@ -1475,7 +1475,8 @@ $('setupSave').onclick=()=>{
   if(!c.owner||!c.repo||!c.token){$('setupErr').textContent='请填写访问令牌（仓库地址可在高级设置中修改）';$('setupErr').hidden=false;return;}
   saveCfg(c);guest=false;pubCache={};justLoggedIn=true;startApp();
 };
-$('setupCancel').onclick=()=>{$('setupModal').hidden=true;if(cfg&&cfg.token)showSetup();};
+$('setupCancel').onclick=()=>{$('setupModal').hidden=true;};
+$('setupModal').onclick=e=>{if(e.target===$('setupModal'))$('setupModal').hidden=true;};
 $('cfgToken').addEventListener('keydown',e=>{if(e.key==='Enter'){$('setupSave').click();}});
 $('settingsBtn').onclick=()=>{showSetup('',true);$('sidebar').classList.remove('open');$('sbMask').hidden=true;};
 $('newBtn').onclick=()=>{$('sidebar').classList.remove('open');$('sbMask').hidden=true;newNote();};
