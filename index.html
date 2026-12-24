@@ -78,15 +78,35 @@ a:hover{text-decoration:underline}
 .stab{flex:1;text-align:center;font-size:12px;padding:5px 0;border-radius:5px;color:var(--sub);cursor:pointer}
 .stab:hover{background:var(--hover)}
 .stab.active{background:#fff;color:var(--blue);font-weight:600;box-shadow:0 1px 3px rgba(31,35,41,.06)}
-.side-label{font-size:11px;color:var(--muted);padding:10px 16px 4px;letter-spacing:.03em}
+.side-label-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 4px 16px}
+.side-label{font-size:11px;color:var(--muted);letter-spacing:.03em}
+.side-add{border:none;background:transparent;color:var(--muted);font-size:11.5px;cursor:pointer;
+  padding:2px 6px;border-radius:4px;display:inline-flex;align-items:center;gap:3px}
+.side-add:hover{background:var(--hover);color:var(--blue)}
 .side-list{flex:1;overflow-y:auto;padding:2px 8px 12px}
+.fgroup{margin-bottom:6px}
+.frow{display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:6px;cursor:pointer;
+  color:var(--sub);font-size:12.5px;user-select:none}
+.frow:hover{background:var(--hover)}
+.frow.active{background:var(--active);color:var(--blue)}
+.frow .caret{width:11px;flex:none;font-size:9px;color:var(--muted);transition:transform .12s;text-align:center}
+.frow.closed .caret{transform:rotate(-90deg)}
+.frow .fico{font-size:14px;flex:none}
+.frow .fname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.frow .fcnt{font-size:11px;color:var(--muted);flex:none}
+.frow .fmore,.sitem .smore{border:none;background:transparent;color:var(--muted);cursor:pointer;
+  width:18px;height:20px;flex:none;border-radius:4px;font-size:13px;line-height:1;padding:0;opacity:0}
+.frow:hover .fmore,.sitem:hover .smore{opacity:1}
+.frow .fmore:hover,.sitem .smore:hover{background:var(--line);color:var(--text)}
 .sitem{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:6px;cursor:pointer;margin-bottom:2px;
   color:var(--text);transition:background .12s}
 .sitem:hover{background:var(--hover)}
 .sitem.active{background:var(--active);color:var(--blue)}
+.sitem.in-folder{padding-left:28px}
 .sitem .ic{font-size:15px;flex:none;width:18px;text-align:center}
 .sitem .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .sitem .dt{font-size:11px;color:var(--muted);flex:none}
+.sitem:hover .dt{display:none}
 .sitem .dot-pub{width:6px;height:6px;border-radius:50%;background:var(--green);flex:none}
 .sitem.empty{padding:22px 12px;color:var(--muted);font-size:12px;text-align:center;cursor:default}
 .side-foot{border-top:1px solid var(--line);padding:10px 10px;display:flex;flex-direction:column;gap:2px}
@@ -384,7 +404,10 @@ body:not(.guest) .site-foot{display:none}
       <div class="stab active" data-filter="all">全部文档</div>
       <div class="stab" data-filter="published">已发布</div>
     </div>
-    <div class="side-label" id="sideLabel">文档</div>
+    <div class="side-label-row">
+      <div class="side-label" id="sideLabel">文档</div>
+      <button id="addFolderBtn" class="side-add" type="button" title="新建文件夹">＋ 文件夹</button>
+    </div>
     <div id="list" class="side-list"></div>
     <div class="side-foot">
       <button id="siteBtn" class="sfoot-item">
@@ -551,7 +574,7 @@ body:not(.guest) .site-foot{display:none}
 'use strict';
 const KEY='my_cloud_docs_cfg_v2';
 const $=id=>document.getElementById(id);
-let cfg=null, items=[], currentId=null, guest=false;
+let cfg=null, items=[], folders=[], activeFolder='', currentId=null, guest=false;
 let blocks=[], activeBlock=null, saveTimer=null, saving=false, dirty=false;
 let slashTarget=null, slashIdx=0, ctxTarget=null, pubCache={}, siteTag='';
 let orderedSeq={};
@@ -669,6 +692,22 @@ async function saveIndex(list){
   if(guest)throw new Error('只读模式不能保存');
   await putFresh('notes/index.json',JSON.stringify(list,null,2),'更新文档索引');
 }
+async function loadFolders(){
+  if(guest){
+    try{const r=await fetch('notes/folders.json?t='+Date.now(),{cache:'no-store'});
+      if(!r.ok)return [];const a=await r.json();return Array.isArray(a)?a:[];}catch(e){return [];}
+  }
+  const f=await getFile('notes/folders.json');if(!f)return [];
+  try{const a=JSON.parse(f.content);return Array.isArray(a)?a:[];}catch(e){return [];}
+}
+async function saveFolders(list){
+  if(guest)throw new Error('只读模式不能保存');
+  await putFresh('notes/folders.json',JSON.stringify(list,null,2),'更新文件夹目录');
+}
+function collapsedMap(){
+  try{return JSON.parse(localStorage.getItem('wiki_folders_collapsed_v1')||'{}');}catch(e){return {};}
+}
+function saveCollapsed(m){try{localStorage.setItem('wiki_folders_collapsed_v1',JSON.stringify(m));}catch(e){}}
 async function getBody(id){
   if(guest){const r=await fetch('notes/'+encodeURIComponent(id)+'.html?t='+Date.now(),{cache:'no-store'});return r.ok?await r.text():'';}
   const f=await getFile('notes/'+id+'.html');return f?f.content:'';
@@ -1180,13 +1219,49 @@ function renderSidebar(){
   const shown=sorted.filter(i=>(filter!=='published'||i.published)&&
     (!q||[i.title,i.tags?.join(' ')||''].join(' ').toLowerCase().includes(q)));
   $('sideLabel').textContent=filter==='published'?'已发布文档':'全部文档 · '+items.length;
-  $('list').innerHTML=shown.length?shown.map(i=>
-    '<div class="sitem'+(i.id===currentId&&$('siteView').hidden?' active':'')+'" data-id="'+esc(i.id)+'">'+
+  $('addFolderBtn').hidden=guest;
+  const closed=collapsedMap();
+  const docHtml=(i,inFolder)=>
+    '<div class="sitem'+(i.id===currentId&&$('siteView').hidden?' active':'')+(inFolder?' in-folder':'')+'" data-id="'+esc(i.id)+'">'+
     '<span class="ic">'+(i.icon||'📄')+'</span><span class="tx">'+esc(i.title||'无标题文档')+'</span>'+
     (i.published?'<span class="dot-pub" title="已发布"></span>':'')+
-    '<span class="dt">'+esc((i.updated||i.date||'').slice(5))+'</span></div>').join('')
-    :'<div class="sitem empty">'+(q?'没有匹配的文档':'还没有文档')+'</div>';
-  $('list').querySelectorAll('.sitem[data-id]').forEach(el=>el.onclick=()=>{
+    '<span class="dt">'+esc((i.updated||i.date||'').slice(5))+'</span>'+
+    (guest?'':'<button class="smore" type="button" title="文档操作" data-more="'+esc(i.id)+'">···</button>')+
+    '</div>';
+
+  // 无搜索、全部文档且有文件夹时，按文件夹分组展示
+  const useTree=!q&&filter==='all'&&folders.length>0;
+  if(useTree){
+    const ids=new Set(folders.map(f=>f.id));
+    let html='';
+    folders.forEach(f=>{
+      const group=shown.filter(i=>i.folder===f.id);
+      const isClosed=!!closed[f.id];
+      html+='<div class="fgroup">'+
+        '<div class="frow'+(isClosed?' closed':'')+(activeFolder===f.id?' active':'')+'" data-folder="'+esc(f.id)+'">'+
+        '<span class="caret">▼</span><span class="fico">'+(isClosed?'📁':'📂')+'</span>'+
+        '<span class="fname">'+esc(f.name)+'</span><span class="fcnt">'+group.length+'</span>'+
+        (guest?'':'<button class="fmore" type="button" title="文件夹操作" data-fmore="'+esc(f.id)+'">···</button>')+
+        '</div>'+(isClosed?'':group.map(i=>docHtml(i,true)).join(''))+'</div>';
+    });
+    const loose=shown.filter(i=>!i.folder||!ids.has(i.folder));
+    if(loose.length){
+      const isClosed=!!closed.__loose;
+      html+='<div class="fgroup">'+
+        '<div class="frow'+(isClosed?' closed':'')+(activeFolder===''?' active':'')+'" data-folder="">'+
+        '<span class="caret">▼</span><span class="fico">'+(isClosed?'📁':'📂')+'</span>'+
+        '<span class="fname">未分类</span><span class="fcnt">'+loose.length+'</span></div>'+
+        (isClosed?'':loose.map(i=>docHtml(i,true)).join(''))+'</div>';
+    }
+    if(!shown.length)html='<div class="sitem empty">'+(q?'没有匹配的文档':'还没有文档')+'</div>';
+    $('list').innerHTML=html;
+  }else{
+    $('list').innerHTML=shown.length?shown.map(i=>docHtml(i,false)).join('')
+      :'<div class="sitem empty">'+(q?'没有匹配的文档':'还没有文档')+'</div>';
+  }
+
+  $('list').querySelectorAll('.sitem[data-id]').forEach(el=>el.onclick=e=>{
+    if(e.target.closest('.smore'))return;
     $('sbMask').hidden=true;$('sidebar').classList.remove('open');
     if(guest){
       const it=items.find(i=>i.id===el.dataset.id);
@@ -1196,6 +1271,57 @@ function renderSidebar(){
     }
     openNote(el.dataset.id);
   });
+  $('list').querySelectorAll('.frow[data-folder]').forEach(el=>el.onclick=e=>{
+    if(e.target.closest('.fmore'))return;
+    const fid=el.dataset.folder;
+    activeFolder=fid;
+    const key=fid||'__loose';
+    const m=collapsedMap();m[key]=!m[key];saveCollapsed(m);
+    renderSidebar();
+  });
+  $('list').querySelectorAll('[data-fmore]').forEach(btn=>btn.onclick=e=>{
+    e.stopPropagation();
+    const fid=btn.dataset.fmore, f=folders.find(x=>x.id===fid);if(!f)return;
+    const r=btn.getBoundingClientRect();
+    showCtxMenu([
+      {icon:'✏️',name:'重命名文件夹',fn:async()=>{
+        const name=(prompt('文件夹名称：',f.name)||'').trim();
+        if(!name||name===f.name)return;
+        f.name=name;
+        try{await saveFolders(folders);renderSidebar();toast('已重命名');}
+        catch(err){toast('保存失败：'+err.message);}
+      }},
+      {sep:true},
+      {icon:'🗑',name:'删除文件夹（文档保留在未分类）',danger:true,fn:async()=>{
+        if(!confirm('删除文件夹「'+f.name+'」？里面的文档会移到「未分类」，不会被删除。'))return;
+        const affected=items.filter(i=>i.folder===fid);
+        affected.forEach(i=>{i.folder='';});
+        folders=folders.filter(x=>x.id!==fid);
+        if(activeFolder===fid)activeFolder='';
+        try{
+          if(affected.length)await saveIndex(items);
+          await saveFolders(folders);
+          renderSidebar();toast('已删除文件夹');
+        }catch(err){toast('保存失败：'+err.message);}
+      }}
+    ],Math.min(r.left-170,window.innerWidth-230),r.bottom+4);
+  });
+  $('list').querySelectorAll('[data-more]').forEach(btn=>btn.onclick=e=>{
+    e.stopPropagation();
+    const did=btn.dataset.more, r=btn.getBoundingClientRect();
+    showCtxMenu([
+      {icon:'📂',name:'移动到「未分类」',fn:()=>moveDocToFolder(did,'')},
+      ...folders.map(f=>({icon:'📁',name:'移动到「'+f.name+'」',fn:()=>moveDocToFolder(did,f.id)})),
+      {sep:true},
+      {icon:'🗑',name:'删除这篇文档',danger:true,fn:async()=>{await openNote(did);deleteNote();}}
+    ],Math.min(r.left-170,window.innerWidth-230),r.bottom+4);
+  });
+}
+async function moveDocToFolder(did,fid){
+  const it=items.find(i=>i.id===did);if(!it||it.folder===fid)return;
+  it.folder=fid;
+  try{await saveIndex(items);renderSidebar();toast('已移动到「'+(fid?(folders.find(f=>f.id===fid)?.name||'未分类'):'未分类')+'」');}
+  catch(e){toast('移动失败：'+e.message);}
 }
 function setEditorEnabled(on){
   $('docTitle').readOnly=!on;$('published').disabled=!on;
@@ -1223,7 +1349,8 @@ async function newNote(){
   if(guest){showSetup('只读浏览无需令牌。要新建或编辑文档，请填写有该仓库 Contents 读写权限的令牌。');return;}
   await flushSave();
   const id='doc-'+new Date().toISOString().replace(/[-:T]/g,'').slice(0,14)+'-'+Math.random().toString(36).slice(2,5);
-  const it={id,title:'',icon:'📄',date:today(),updated:today(),tags:[],published:false};
+  const it={id,title:'',icon:'📄',date:today(),updated:today(),tags:[],published:false,
+    folder:activeFolder&&folders.some(f=>f.id===activeFolder)?activeFolder:''};
   items.unshift(it);currentId=id;
   $('siteView').hidden=true;$('editorView').hidden=false;
   $('crumbCur').textContent='无标题文档';$('docIcon').textContent='📄';$('docTitle').value='';
@@ -1321,6 +1448,7 @@ async function startApp(){
   $('setupModal').hidden=true;
   try{
     items=await loadIndex();
+    folders=await loadFolders().catch(()=>[]);
   }catch(e){
     if(justLoggedIn){justLoggedIn=false;enterGuest();showSetup(e.message);return;}
     if(location.hostname.endsWith('.github.io')){
@@ -1351,6 +1479,19 @@ $('setupCancel').onclick=()=>{$('setupModal').hidden=true;if(cfg&&cfg.token)show
 $('cfgToken').addEventListener('keydown',e=>{if(e.key==='Enter'){$('setupSave').click();}});
 $('settingsBtn').onclick=()=>{showSetup('',true);$('sidebar').classList.remove('open');$('sbMask').hidden=true;};
 $('newBtn').onclick=()=>{$('sidebar').classList.remove('open');$('sbMask').hidden=true;newNote();};
+$('addFolderBtn').onclick=async()=>{
+  if(guest)return;
+  const name=(prompt('新文件夹名称：')||'').trim();
+  if(!name)return;
+  const id='fld-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,5);
+  folders.push({id,name});
+  try{
+    await saveFolders(folders);
+    activeFolder=id;
+    const m=collapsedMap();m[id]=false;saveCollapsed(m);
+    renderSidebar();toast('已新建文件夹「'+name+'」');
+  }catch(e){folders.pop();toast('新建失败：'+e.message);}
+};
 $('siteBtn').onclick=()=>{$('sidebar').classList.remove('open');$('sbMask').hidden=true;showSite();};
 $('moreBtn').onclick=()=>openMoreMenu($('moreBtn'));
 $('shareBtn').onclick=()=>{showSite();navigator.clipboard?.writeText(location.href);toast('已打开网站预览并复制网址');};
