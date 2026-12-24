@@ -315,15 +315,18 @@ body.guest .site-view{background:#fff}
 .site-topbar .sb{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
 .site-topbar .sb .mini{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#3370ff,#7aa5ff);
   color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}
+.site-top-right{display:flex;align-items:center;gap:12px}
+.site-motto{font-size:11.5px;color:var(--muted)}
 .site-foot{max-width:860px;margin:0 auto;padding:24px 24px 42px;border-top:1px solid var(--line-soft);
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
   font-size:11.5px;color:var(--muted)}
-.owner-link{border:none;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;
-  padding:4px;display:inline-flex;align-items:center;gap:4px;opacity:.34;transition:opacity .15s;line-height:1}
+.owner-link{border:none;background:transparent;color:var(--muted);font-size:11.5px;cursor:pointer;
+  padding:4px 6px;display:inline-flex;align-items:center;gap:4px;opacity:.68;transition:opacity .15s,background .15s;
+  line-height:1;border-radius:5px}
 .owner-link .ico{width:13px;height:13px}
-.owner-link .owner-txt{font-size:11px;opacity:0;transition:opacity .15s}
-.owner-link:hover,.owner-link:focus-visible{opacity:.85;outline:none}
-.owner-link:hover .owner-txt,.owner-link:focus-visible .owner-txt{opacity:1}
+.owner-link:hover,.owner-link:focus-visible{opacity:1;background:var(--hover);color:var(--text);outline:none}
+.owner-link.top{border:1px solid var(--line-soft);padding:5px 9px;opacity:.72}
+.owner-link.top:hover{opacity:1;border-color:var(--line)}
 .share-btn{height:30px;padding:0 12px;font-size:12px}
 body:not(.guest) .site-foot{display:none}
 /* 精简版所有者登录弹窗 */
@@ -394,7 +397,13 @@ body:not(.guest) .site-foot{display:none}
   <main class="main">
     <header class="site-topbar" id="siteTopbar">
       <div class="sb"><span class="mini">✦</span></div>
-      <span style="font-size:11.5px;color:var(--muted)">个人知识库 · 内容归我所有</span>
+      <div class="site-top-right">
+        <span class="site-motto">个人知识库 · 内容归我所有</span>
+        <button id="ownerTopBtn" class="owner-link top" title="所有者登录（⌘/Ctrl + Shift + L）"
+          aria-label="所有者登录"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>管理</span></button>
+      </div>
     </header>
     <header class="topbar" id="editorTopbar">
       <button id="menuBtn" class="btn ghost icon" title="文档列表" style="display:none">
@@ -455,7 +464,7 @@ body:not(.guest) .site-foot{display:none}
         <button id="ownerLoginBtn" class="owner-link" title="所有者登录（⌘/Ctrl + Shift + L）"
           aria-label="所有者登录"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
           stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/>
-          <path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="owner-txt">所有者登录</span></button>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="owner-txt">管理</span></button>
       </div>
     </div>
   </main>
@@ -1291,6 +1300,7 @@ $('siteBtn').onclick=()=>{$('sidebar').classList.remove('open');$('sbMask').hidd
 $('moreBtn').onclick=()=>openMoreMenu($('moreBtn'));
 $('shareBtn').onclick=()=>{showSite();navigator.clipboard?.writeText(location.href);toast('已打开网站预览并复制网址');};
 $('ownerLoginBtn').onclick=()=>showSetup();
+$('ownerTopBtn').onclick=()=>showSetup();
 $('menuBtn').onclick=()=>{$('sidebar').classList.add('open');$('sbMask').hidden=false;};
 $('sbMask').onclick=()=>{$('sidebar').classList.remove('open');$('sbMask').hidden=true;};
 $('published').onchange=onPubChange;
