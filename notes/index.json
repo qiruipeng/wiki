@@ -1,11 +1,23 @@
 [
   {
+    "id": "doc-20261224045755-ibi",
+    "title": "无标题文档",
+    "icon": "📄",
+    "date": "2026-12-24",
+    "updated": "2026-12-24",
+    "tags": [],
+    "published": false
+  },
+  {
     "id": "demo",
     "title": "我的个人 Wiki · 示例文档",
     "icon": "📘",
     "date": "2026-12-24",
     "updated": "2026-12-24",
-    "tags": ["示例", "使用说明"],
+    "tags": [
+      "示例",
+      "使用说明"
+    ],
     "published": true
   },
   {
@@ -14,7 +26,9 @@
     "icon": "✨",
     "date": "2026-12-24",
     "updated": "2026-12-24",
-    "tags": ["使用说明"],
+    "tags": [
+      "使用说明"
+    ],
     "published": true
   }
 ]
