@@ -6,7 +6,8 @@
     "date": "2026-12-24",
     "updated": "2026-12-24",
     "tags": [],
-    "published": false
+    "published": false,
+    "folder": "fld-notes"
   },
   {
     "id": "doc-20261224045755-ibi",
@@ -15,7 +16,8 @@
     "date": "2026-12-24",
     "updated": "2026-12-24",
     "tags": [],
-    "published": false
+    "published": false,
+    "folder": "fld-notes"
   },
   {
     "id": "demo",
@@ -23,11 +25,9 @@
     "icon": "📘",
     "date": "2026-12-24",
     "updated": "2026-12-24",
-    "tags": [
-      "示例",
-      "使用说明"
-    ],
-    "published": true
+    "tags": ["示例", "使用说明"],
+    "published": true,
+    "folder": "fld-guide"
   },
   {
     "id": "welcome",
@@ -35,9 +35,8 @@
     "icon": "✨",
     "date": "2026-12-24",
     "updated": "2026-12-24",
-    "tags": [
-      "使用说明"
-    ],
-    "published": true
+    "tags": ["使用说明"],
+    "published": true,
+    "folder": "fld-guide"
   }
 ]
